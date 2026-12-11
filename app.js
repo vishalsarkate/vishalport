@@ -3,7 +3,7 @@
 
   const SITE = window.SITE || {};
   const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const SOUND_STORAGE_KEY = "vs_portfolio_sound_v1";
+  const SOUND_STORAGE_KEY = "vs_portfolio_sound_v2";
   const FRAMES_STORAGE_KEY = "vs_portfolio_frames_v1";
 
   class SoundEngine {
@@ -55,44 +55,7 @@
     }
 
     startDrone() {
-      if (!this.enabled) return;
-      const customDrone = this.getOverrideHowl("drone", true, 0.16);
-      if (customDrone) {
-        if (!customDrone.playing()) customDrone.play();
-        return;
-      }
-      this.ensureContext();
-      if (!this.ctx || this.droneNodes) return;
-
-      const now = this.ctx.currentTime;
-      const master = this.ctx.createGain();
-      master.gain.setValueAtTime(0.0001, now);
-      master.gain.exponentialRampToValueAtTime(0.022, now + 1.4);
-
-      const filter = this.ctx.createBiquadFilter();
-      filter.type = "lowpass";
-      filter.frequency.setValueAtTime(165, now);
-
-      const osc1 = this.ctx.createOscillator();
-      osc1.type = "sine";
-      osc1.frequency.setValueAtTime(55, now);
-
-      const osc2 = this.ctx.createOscillator();
-      osc2.type = "triangle";
-      osc2.frequency.setValueAtTime(110, now);
-
-      const osc2Gain = this.ctx.createGain();
-      osc2Gain.gain.setValueAtTime(0.25, now);
-
-      osc1.connect(filter);
-      osc2.connect(osc2Gain);
-      osc2Gain.connect(filter);
-      filter.connect(master);
-      master.connect(this.ctx.destination);
-
-      osc1.start(now);
-      osc2.start(now);
-      this.droneNodes = { osc1, osc2, master };
+      // Continuous background hum intentionally disabled; keep UI interaction SFX only.
     }
 
     stopDrone() {
@@ -116,13 +79,23 @@
       this.ensureContext();
       if (!this.ctx) return;
 
-      if (name === "click") this._playClick();
-      else if (name === "whoosh") this._playWhoosh();
-      else if (name === "shutter") this._playShutter();
-      else if (name === "chime") this._playChime();
-      else if (name === "bassHit") this._playBassHit();
-      else if (name === "clapper") this._playClapper();
-      else if (name === "typeTick") this._playTypeTick();
+      const dispatch = () => {
+        if (!this.ctx) return;
+        if (name === "click") this._playClick();
+        else if (name === "softTick") this._playSoftTick();
+        else if (name === "whoosh") this._playWhoosh();
+        else if (name === "shutter") this._playShutter();
+        else if (name === "chime") this._playChime();
+        else if (name === "bassHit") this._playBassHit();
+        else if (name === "clapper") this._playClapper();
+        else if (name === "typeTick") this._playTypeTick();
+      };
+
+      if (this.ctx.state === "suspended") {
+        this.ctx.resume().then(dispatch).catch(() => {});
+      } else {
+        dispatch();
+      }
     }
 
     _playClick() {
@@ -130,14 +103,29 @@
       const osc = this.ctx.createOscillator();
       const gain = this.ctx.createGain();
       osc.type = "triangle";
-      osc.frequency.setValueAtTime(860, t);
-      osc.frequency.exponentialRampToValueAtTime(220, t + 0.032);
-      gain.gain.setValueAtTime(0.08, t);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.038);
+      osc.frequency.setValueAtTime(900, t);
+      osc.frequency.exponentialRampToValueAtTime(240, t + 0.032);
+      gain.gain.setValueAtTime(0.13, t);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.04);
       osc.connect(gain);
       gain.connect(this.ctx.destination);
       osc.start(t);
-      osc.stop(t + 0.042);
+      osc.stop(t + 0.044);
+    }
+
+    _playSoftTick() {
+      const t = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(760, t);
+      osc.frequency.exponentialRampToValueAtTime(290, t + 0.022);
+      gain.gain.setValueAtTime(0.065, t);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.026);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.03);
     }
 
     _playTypeTick() {
@@ -171,7 +159,7 @@
       filter.Q.setValueAtTime(1.4, t);
       const gain = this.ctx.createGain();
       gain.gain.setValueAtTime(0.001, t);
-      gain.gain.linearRampToValueAtTime(0.07, t + 0.06);
+      gain.gain.linearRampToValueAtTime(0.125, t + 0.055);
       gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
       noise.connect(filter);
       filter.connect(gain);
@@ -192,7 +180,7 @@
         filter.type = "highpass";
         filter.frequency.setValueAtTime(idx === 0 ? 1500 : 1950, t + offset);
         const gain = this.ctx.createGain();
-        gain.gain.setValueAtTime(idx === 0 ? 0.14 : 0.1, t + offset);
+        gain.gain.setValueAtTime(idx === 0 ? 0.17 : 0.12, t + offset);
         gain.gain.exponentialRampToValueAtTime(0.001, t + offset + 0.025);
         src.connect(filter);
         filter.connect(gain);
@@ -330,7 +318,13 @@
 
     const ambVideo = document.getElementById("landing-ambient-video");
     if (ambVideo && SITE.landing?.ambientVideo) {
-      ambVideo.src = SITE.landing.ambientVideo;
+      ambVideo.muted = true;
+      ambVideo.defaultMuted = true;
+      ambVideo.volume = 0;
+      ambVideo.loop = true;
+      ambVideo.autoplay = true;
+      ambVideo.playsInline = true;
+      ambVideo.src = encodeURI(SITE.landing.ambientVideo);
       ambVideo.hidden = false;
       ambVideo.play().catch(() => {});
     }
@@ -643,6 +637,23 @@
     selectClip(initialClip, false);
   }
 
+  const lazyVideoObserver =
+    "IntersectionObserver" in window
+      ? new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+              const vid = entry.target;
+              if (!vid.src && vid.dataset.lazySrc) {
+                vid.src = vid.dataset.lazySrc;
+              }
+              lazyVideoObserver.unobserve(vid);
+            });
+          },
+          { rootMargin: "240px" }
+        )
+      : null;
+
   function createWorkCard(item, kind = "video", isCollage = false) {
     const orient = kind === "poster" ? "poster" : item.orientation === "vertical" ? "vertical" : "landscape";
     const cardClass = isCollage ? `collage-card collage-card--${orient}` : `reel-card reel-card--${orient}`;
@@ -662,6 +673,7 @@
       }
     } else if (item.videoPath) {
       const videoSrc = encodeURI(item.videoPath);
+      const targetSrc = item.thumbnailPath ? videoSrc : `${videoSrc}#t=2.8`;
       const video = el("video", "reel-media", {
         muted: "",
         loop: "",
@@ -669,8 +681,13 @@
         preload: "metadata",
         poster: item.thumbnailPath ? encodeURI(item.thumbnailPath) : ""
       });
-      video.src = item.thumbnailPath ? videoSrc : `${videoSrc}#t=2.8`;
       video.dataset.src = videoSrc;
+      video.dataset.lazySrc = targetSrc;
+      if (lazyVideoObserver) {
+        lazyVideoObserver.observe(video);
+      } else {
+        video.src = targetSrc;
+      }
       thumbWrap.appendChild(video);
     } else if (item.thumbnailPath) {
       thumbWrap.appendChild(el("img", "reel-media", { src: encodeURI(item.thumbnailPath), alt: item.title, loading: "lazy" }));
@@ -794,7 +811,8 @@
         (item) => activeFilter === "All" || !item.filterTag || item.filterTag === activeFilter
       );
       filtered.forEach((item) => {
-        grid.appendChild(createWorkCard(item, tool.kind || "video", false));
+        const itemKind = item.kind || (item.imagePath && !item.videoPath ? "poster" : tool.kind || "video");
+        grid.appendChild(createWorkCard(item, itemKind, false));
       });
     }
   }
@@ -1000,38 +1018,80 @@
     if (stage && raw && fin && div) initCompareSlider(stage, raw, fin, div, rawBadge, finBadge);
   }
 
-  function createLensTile(photo) {
-    const igHref = photo.instagramUrl || SITE.contact?.instagramUrl || "https://www.instagram.com/the.asteroid_?obrf=MTB3aTN5dGVhcjNweA==";
-    const link = el("a", `lens-tile lens-tile--${photo.aspect || "medium"}`, {
-      href: igHref,
-      target: "_blank",
-      rel: "noopener noreferrer",
-      "aria-label": `${photo.title} — ${photo.exif.lens}, ${photo.exif.aperture}, ${photo.exif.iso}, ${photo.exif.location}. Open on Instagram`
+  let lightboxList = [];
+  let lightboxIndex = 0;
+
+  function renderLightboxItem() {
+    const photo = lightboxList[lightboxIndex];
+    if (!photo) return;
+    const catEl = document.getElementById("lightbox-category");
+    const titleEl = document.getElementById("lightbox-title");
+    const exifEl = document.getElementById("lightbox-exif");
+    const imgEl = document.getElementById("lightbox-img");
+    if (catEl) catEl.textContent = photo.category || "Photography";
+    if (titleEl) titleEl.textContent = photo.title || "";
+    if (exifEl && photo.exif) {
+      exifEl.textContent = `${photo.exif.lens} · ${photo.exif.aperture} · ${photo.exif.iso} · ${photo.exif.location}`;
+    }
+    if (imgEl) {
+      imgEl.src = photo.imagePath ? encodeURI(photo.imagePath) : "";
+      imgEl.alt = photo.title || "Photograph";
+    }
+  }
+
+  function openPhotoLightbox(photo, list) {
+    const modal = document.getElementById("photo-lightbox");
+    if (!modal || !photo.imagePath) return;
+    lightboxList = Array.isArray(list) && list.length ? list : [photo];
+    lightboxIndex = Math.max(0, lightboxList.indexOf(photo));
+    sound.play("click");
+    renderLightboxItem();
+    modal.hidden = false;
+    document.getElementById("lightbox-close-btn")?.focus();
+  }
+
+  function closePhotoLightbox() {
+    const modal = document.getElementById("photo-lightbox");
+    if (!modal || modal.hidden) return;
+    modal.hidden = true;
+    sound.play("click");
+  }
+
+  function createLensTile(photo, listRef = [], idx = 0) {
+    const btn = el("button", `lens-tile lens-tile--${photo.aspect || "medium"}`, {
+      type: "button",
+      "aria-label": `${photo.title} — ${photo.exif.lens}, ${photo.exif.aperture}, ${photo.exif.iso}, ${photo.exif.location}. Click to inspect`
     });
 
     if (photo.imagePath) {
-      link.appendChild(el("img", "lens-media", { src: encodeURI(photo.imagePath), alt: photo.title, loading: "lazy" }));
+      btn.appendChild(el("img", "lens-media", {
+        src: encodeURI(photo.imagePath),
+        alt: photo.title,
+        loading: idx < 28 ? "eager" : "lazy",
+        decoding: idx < 20 ? "sync" : "async"
+      }));
     } else {
       const scene = createScenePlaceholderSVG(photo.placeholderStyle);
       scene.classList.add("lens-media");
-      link.appendChild(scene);
+      btn.appendChild(scene);
     }
 
     const exif = el("span", "lens-exif");
     const top = el("span", "lens-exif-top");
     const t = el("span", "lens-exif-title");
     t.textContent = photo.title;
-    const igHint = el("span", "lens-ig-hint");
-    igHint.textContent = "Instagram ↗";
-    top.append(t, igHint);
+    const hint = el("span", "lens-ig-hint");
+    hint.textContent = "Inspect";
+    top.append(t, hint);
 
     const m = el("span", "lens-exif-meta");
     m.textContent = `${photo.exif.lens} · ${photo.exif.aperture} · ${photo.exif.iso} · ${photo.exif.location}`;
     exif.append(top, m);
-    link.appendChild(exif);
+    btn.appendChild(exif);
 
-    link.addEventListener("mouseenter", () => sound.play("shutter"));
-    return link;
+    btn.addEventListener("mouseenter", () => sound.play("shutter"));
+    btn.addEventListener("click", () => openPhotoLightbox(photo, listRef));
+    return btn;
   }
 
   function renderLevel4() {
@@ -1066,7 +1126,7 @@
       activeCat = category;
       strip.innerHTML = "";
       const list = (SITE.photos || []).filter((p) => category === "All" || p.category === category);
-      list.forEach((photo) => strip.appendChild(createLensTile(photo)));
+      list.forEach((photo, idx) => strip.appendChild(createLensTile(photo, list, idx)));
       viewport.scrollLeft = 0;
       requestAnimationFrame(syncRailThumb);
     }
@@ -1149,19 +1209,9 @@
     const primary = el("a", "pill-btn pill-btn--primary", { href: mailHref });
     primary.innerHTML = `${c.primaryCtaLabel || "Let's work together"} <span aria-hidden="true">&#8599;</span>`;
 
-    const emailBtn = el("button", "pill-btn", { type: "button" });
-    emailBtn.textContent = c.emailLabel || "Email";
-    emailBtn.addEventListener("click", () => {
-      sound.play("click");
-      if (navigator.clipboard && c.email) {
-        navigator.clipboard.writeText(c.email).then(() => {
-          emailBtn.textContent = `Copied: ${c.email}`;
-          setTimeout(() => { emailBtn.textContent = c.emailLabel || "Email"; }, 2400);
-        }).catch(() => { window.location.href = mailHref; });
-      } else {
-        window.location.href = mailHref;
-      }
-    });
+    const emailLink = el("a", "pill-btn", { href: mailHref });
+    emailLink.textContent = c.emailLabel || "Email";
+    emailLink.addEventListener("click", () => { sound.play("click"); });
 
     const phoneLink = el("a", "pill-btn", { href: c.phoneHref || `tel:${c.phone || "9359294533"}` });
     phoneLink.textContent = c.phoneLabel || c.phone || "+91 93592 94533";
@@ -1176,7 +1226,7 @@
     const bookLink = el("a", "pill-btn", { href: c.bookingUrl || "#", target: "_blank", rel: "noopener noreferrer" });
     bookLink.textContent = c.bookingLabel || "Book a call";
 
-    container.append(primary, emailBtn, phoneLink, igLink, bookLink);
+    container.append(primary, emailLink, phoneLink, igLink, bookLink);
   }
 
   function renderLevel5() {
@@ -1231,16 +1281,16 @@
 
       let charIdx = 0;
       const timer = setInterval(() => {
-        charIdx += 2;
+        charIdx += 5;
         node.textContent = text.slice(0, charIdx);
-        if (charIdx % 6 === 0) sound.play("typeTick");
+        if (charIdx % 15 === 0) sound.play("typeTick");
         if (charIdx >= text.length) {
           clearInterval(timer);
           node.textContent = text;
           lineIdx += 1;
-          setTimeout(typeNextLine, 220);
+          setTimeout(typeNextLine, 140);
         }
-      }, 26);
+      }, 18);
     }
 
     typeNextLine();
@@ -1290,7 +1340,7 @@
     const count = state.collectedFrames.size;
 
     const hudText = document.getElementById("hud-frames-text");
-    if (hudText) hudText.textContent = `${count} of ${total} frames`;
+    if (hudText) hudText.textContent = `${count} of ${total} cues`;
 
     const slotsWrap = document.getElementById("wrap-frame-slots");
     if (slotsWrap) {
@@ -1305,10 +1355,10 @@
     const badgeText = document.getElementById("wrap-badge-text");
 
     if (wrapCopy) {
-      wrapCopy.textContent = count === total ? `You found all ${total} of ${total} frames. Sharp eye.` : `You found ${count} of ${total} frames. They're still out there.`;
+      wrapCopy.textContent = count === total ? `You found all ${total} of ${total} cues. Sharp eye.` : `You found ${count} of ${total} cues. They're still out there.`;
     }
     if (badge) badge.classList.toggle("is-complete", count === total);
-    if (badgeText) badgeText.textContent = count === total ? `${count}/${total} frames. Full reel unlocked` : `${count}/${total} frames. Keep looking`;
+    if (badgeText) badgeText.textContent = count === total ? `${count}/${total} cues. Full cut unlocked` : `${count}/${total} cues. Keep looking`;
   }
 
   function renderCollectibles() {
@@ -1316,19 +1366,27 @@
       "timeline-top-right": document.getElementById("collectible-anchor-1"),
       "level2-aside-bottom": document.getElementById("collectible-anchor-2"),
       "compare-top-edge": document.getElementById("collectible-anchor-3"),
-      "lens-strip-corner": document.getElementById("collectible-anchor-4"),
+      "lens-header-cue": document.getElementById("collectible-anchor-4"),
       "level5-eyebrow": document.getElementById("collectible-anchor-5")
     };
+
+    const cueSvg = `
+      <svg viewBox="0 0 18 16" width="13" height="12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+        <path d="M2 6h14v8H2z"></path>
+        <path d="M2 6L5 2l3 4M8 6l3-4 3 4"></path>
+      </svg>
+    `;
 
     (SITE.collectibles || []).forEach((item) => {
       const host = anchorMap[item.anchor];
       if (!host) return;
 
-      const btn = el("button", "collectible-frame", {
+      const btn = el("button", "collectible-cue", {
         type: "button",
-        "aria-label": `Collect hidden frame: ${item.label}`,
-        title: "Collect hidden frame"
+        "aria-label": `Collect ${item.label}`,
+        title: item.label
       });
+      btn.innerHTML = cueSvg;
 
       Object.entries(item.position || {}).forEach(([prop, val]) => { btn.style[prop] = val; });
 
@@ -1354,7 +1412,7 @@
         }
 
         const total = (SITE.collectibles || []).length || 5;
-        showToast(`${item.label} collected · ${state.collectedFrames.size} of ${total}`);
+        showToast(`${item.label} snapped · ${state.collectedFrames.size} of ${total}`);
       });
 
       host.appendChild(btn);
@@ -1547,7 +1605,8 @@
 
     const stdLens = document.getElementById("std-lens-grid");
     if (stdLens) {
-      (SITE.photos || []).forEach((photo) => stdLens.appendChild(createLensTile(photo)));
+      const allPhotos = SITE.photos || [];
+      allPhotos.forEach((photo, idx) => stdLens.appendChild(createLensTile(photo, allPhotos, idx)));
     }
 
     const slot = document.getElementById("std-compare-slot");
@@ -1578,9 +1637,33 @@
     }
   }
 
+  function setupSocialRail() {
+    const c = SITE.contact || {};
+    const wireSocial = (id, url, label) => {
+      const link = document.getElementById(id);
+      if (!link) return;
+      if (url) {
+        link.href = url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+      } else {
+        link.removeAttribute("target");
+        link.addEventListener("click", (e) => {
+          e.preventDefault();
+          sound.play("click");
+          showToast(`${label} link pending — add your URL in data.js`);
+        });
+      }
+    };
+    wireSocial("social-ig", c.instagramUrl, "Instagram");
+    wireSocial("social-li", c.linkedinUrl, "LinkedIn");
+    wireSocial("social-be", c.behanceUrl, "Behance");
+  }
+
   function init() {
     runPreloader();
     bindStaticCopy();
+    setupSocialRail();
     syncSoundButtons(sound.enabled);
     startLandingTimecode();
 
@@ -1595,6 +1678,64 @@
     setupScrollAndScrubber();
     renderStandardWorkPage();
 
+    const unlockAudio = () => {
+      if (sound.enabled) sound.ensureContext();
+    };
+    document.addEventListener("pointerdown", unlockAudio, { capture: true, passive: true });
+    document.addEventListener("keydown", unlockAudio, { capture: true, passive: true });
+
+    const hoverSelectors = [
+      ".pill-btn",
+      ".nav-pill",
+      ".collage-filter-btn",
+      ".lens-filter-btn",
+      ".tool-tab-btn",
+      ".social-rail-btn",
+      ".nle-inspect-btn",
+      ".sound-toggle",
+      ".vf-home-btn",
+      ".collage-arrow-btn",
+      ".lens-arrow-btn",
+      ".collectible-cue",
+      ".story-tag.is-lit",
+      "#skip-to-work-btn",
+      "#switch-to-experience-btn",
+      "#replay-btn",
+      "#tool-back-btn",
+      "#cinema-close-btn",
+      "#lightbox-close-btn",
+      "#lightbox-prev-btn",
+      "#lightbox-next-btn"
+    ].join(", ");
+
+    let lastHoverTick = 0;
+    document.addEventListener("pointerover", (e) => {
+      const target = e.target && e.target.closest ? e.target.closest(hoverSelectors) : null;
+      if (!target) return;
+      if (e.relatedTarget && target.contains(e.relatedTarget)) return;
+      const now = performance.now();
+      if (now - lastHoverTick < 45) return;
+      lastHoverTick = now;
+      sound.play("softTick");
+    });
+
+    let lastTimelineTick = 0;
+    let lastTimelineStep = -1;
+    document.querySelectorAll(".timeline-track, .collage-rail-track, .lens-rail-track").forEach((bar) => {
+      bar.addEventListener("mouseenter", () => sound.play("softTick"));
+      bar.addEventListener("mousemove", (e) => {
+        const rect = bar.getBoundingClientRect();
+        if (!rect.width) return;
+        const step = Math.floor(((e.clientX - rect.left) / rect.width) * 14);
+        const now = performance.now();
+        if (step !== lastTimelineStep && now - lastTimelineTick > 75) {
+          lastTimelineStep = step;
+          lastTimelineTick = now;
+          sound.play("softTick");
+        }
+      });
+    });
+
     document.querySelectorAll("[data-sound-toggle]").forEach((btn) => btn.addEventListener("click", () => sound.toggle()));
     document.getElementById("enter-experience-btn")?.addEventListener("click", enterExperience);
     document.getElementById("skip-to-work-btn")?.addEventListener("click", () => { sound.play("click"); showScreen("standard"); });
@@ -1605,7 +1746,33 @@
     document.getElementById("replay-btn")?.addEventListener("click", () => jumpToLevel(0));
     document.getElementById("cinema-close-btn")?.addEventListener("click", closeCinemaModal);
     document.getElementById("cinema-backdrop")?.addEventListener("click", closeCinemaModal);
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeCinemaModal(); });
+
+    document.getElementById("lightbox-close-btn")?.addEventListener("click", closePhotoLightbox);
+    document.getElementById("lightbox-backdrop")?.addEventListener("click", closePhotoLightbox);
+    document.getElementById("lightbox-prev-btn")?.addEventListener("click", () => {
+      if (!lightboxList.length) return;
+      lightboxIndex = (lightboxIndex - 1 + lightboxList.length) % lightboxList.length;
+      sound.play("click");
+      renderLightboxItem();
+    });
+    document.getElementById("lightbox-next-btn")?.addEventListener("click", () => {
+      if (!lightboxList.length) return;
+      lightboxIndex = (lightboxIndex + 1) % lightboxList.length;
+      sound.play("click");
+      renderLightboxItem();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeCinemaModal();
+        closePhotoLightbox();
+      } else if (!document.getElementById("photo-lightbox")?.hidden) {
+        if (e.key === "ArrowLeft") document.getElementById("lightbox-prev-btn")?.click();
+        else if (e.key === "ArrowRight") document.getElementById("lightbox-next-btn")?.click();
+      }
+    });
+
+    initHexCursor();
 
     const hash = window.location.hash;
     if (hash === "#work") showScreen("standard");
@@ -1619,6 +1786,197 @@
         setTimeout(() => jumpToLevel(targetIdx), 60);
       }
     }
+  }
+
+  function initHexCursor() {
+    if (!window.matchMedia("(pointer: fine) and (hover: hover)").matches) return;
+    const allowTrail = !REDUCED_MOTION;
+    const canvas = document.getElementById("hex-cursor-canvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    document.body.classList.add("has-hex-cursor");
+
+    let w = window.innerWidth;
+    let h = window.innerHeight;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    const resize = () => {
+      w = window.innerWidth;
+      h = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      canvas.style.width = `${w}px`;
+      canvas.style.height = `${h}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resize();
+    window.addEventListener("resize", resize);
+
+    let mx = -200;
+    let my = -200;
+    let curX = -200;
+    let curY = -200;
+    let curRadius = 10;
+    let targetRadius = 10;
+    let curAngle = 0;
+    let targetAngle = 0;
+    let visible = false;
+    let isPressed = false;
+    let isHovering = false;
+    let lastSpawnX = -999;
+    let lastSpawnY = -999;
+    let rafId = null;
+    const trail = [];
+
+    const interactiveSel = "a, button, [role='slider'], [role='tab'], .nle-clip, .reel-card, .collage-card, .lens-tile, .collectible-cue";
+
+    const drawHexagon = (x, y, radius, angle, strokeStyle, lineWidth, fillStyle = null) => {
+      ctx.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const a = angle + (i * Math.PI) / 3;
+        const px = x + Math.cos(a) * radius;
+        const py = y + Math.sin(a) * radius;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      if (fillStyle) {
+        ctx.fillStyle = fillStyle;
+        ctx.fill();
+      }
+      ctx.strokeStyle = strokeStyle;
+      ctx.lineWidth = lineWidth;
+      ctx.stroke();
+    };
+
+    const startLoop = () => {
+      if (!rafId) rafId = requestAnimationFrame(render);
+    };
+
+    const spawnHex = (x, y, size, life, isPulse = false) => {
+      trail.push({
+        x,
+        y,
+        size,
+        angle: curAngle + (Math.random() - 0.5) * 0.25,
+        created: performance.now(),
+        life,
+        isPulse
+      });
+      if (trail.length > 42) trail.shift();
+      startLoop();
+    };
+
+    function render(now) {
+      rafId = null;
+      ctx.clearRect(0, 0, w, h);
+
+      curX += (mx - curX) * 0.38;
+      curY += (my - curY) * 0.38;
+      targetRadius = isPressed ? 7.5 : isHovering ? 15 : 10;
+      targetAngle = isHovering ? Math.PI / 6 : 0;
+      curRadius += (targetRadius - curRadius) * 0.24;
+      curAngle += (targetAngle - curAngle) * 0.2;
+
+      for (let i = trail.length - 1; i >= 0; i--) {
+        const p = trail[i];
+        const age = (now - p.created) / p.life;
+        if (age >= 1) {
+          trail.splice(i, 1);
+          continue;
+        }
+        const alpha = (1 - age) * (p.isPulse ? 0.8 : 0.56);
+        const radius = p.isPulse ? p.size + age * 20 : p.size + age * 4.5;
+        const rot = p.angle + age * (p.isPulse ? 0.35 : 0.5);
+        drawHexagon(
+          p.x,
+          p.y,
+          radius,
+          rot,
+          `rgba(193, 18, 31, ${alpha.toFixed(3)})`,
+          p.isPulse ? 1.5 : 1.15
+        );
+      }
+
+      if (visible) {
+        drawHexagon(
+          curX,
+          curY,
+          curRadius,
+          curAngle,
+          "#C1121F",
+          isHovering ? 1.65 : 1.4,
+          isHovering ? "rgba(193, 18, 31, 0.08)" : null
+        );
+        ctx.beginPath();
+        ctx.arc(curX, curY, isPressed ? 2.6 : 1.9, 0, Math.PI * 2);
+        ctx.fillStyle = "#9E0B16";
+        ctx.fill();
+      }
+
+      const settled =
+        trail.length === 0 &&
+        Math.abs(mx - curX) < 0.25 &&
+        Math.abs(my - curY) < 0.25 &&
+        Math.abs(targetRadius - curRadius) < 0.1;
+
+      if (!settled) startLoop();
+    }
+
+    document.addEventListener("pointermove", (e) => {
+      if (e.pointerType && e.pointerType !== "mouse") return;
+      mx = e.clientX;
+      my = e.clientY;
+      if (!visible) {
+        curX = mx;
+        curY = my;
+        lastSpawnX = mx;
+        lastSpawnY = my;
+        visible = true;
+      }
+      const dx = mx - lastSpawnX;
+      const dy = my - lastSpawnY;
+      const dist = Math.hypot(dx, dy);
+      if (allowTrail && dist >= 11) {
+        const steps = Math.min(4, Math.floor(dist / 12));
+        for (let s = 1; s <= steps; s++) {
+          const t = s / steps;
+          spawnHex(
+            lastSpawnX + dx * t,
+            lastSpawnY + dy * t,
+            8 - t * 1.5,
+            430,
+            false
+          );
+        }
+        lastSpawnX = mx;
+        lastSpawnY = my;
+      }
+      isHovering = Boolean(e.target && e.target.closest && e.target.closest(interactiveSel));
+      startLoop();
+    }, { passive: true });
+
+    document.addEventListener("pointerdown", (e) => {
+      if (e.pointerType && e.pointerType !== "mouse") return;
+      isPressed = true;
+      mx = e.clientX;
+      my = e.clientY;
+      if (allowTrail) spawnHex(mx, my, 10, 420, true);
+      startLoop();
+    }, { passive: true });
+
+    document.addEventListener("pointerup", () => {
+      isPressed = false;
+      startLoop();
+    }, { passive: true });
+
+    document.addEventListener("mouseleave", () => {
+      visible = false;
+      startLoop();
+    });
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);

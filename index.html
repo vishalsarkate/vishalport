@@ -7,6 +7,7 @@
   <meta name="description" content="Interactive portfolio film for Vishal Sarkate, a video editor and cinematographer based in India working with international clients." />
   <meta name="author" content="Vishal Sarkate" />
   <meta name="theme-color" content="#FFFFFF" />
+  <link rel="icon" type="image/png" href="logo-v.png" />
 
   <!-- Open Graph -->
   <meta property="og:type" content="website" />
@@ -25,18 +26,21 @@
   <!-- Clean modern sans-serif + monospace timecode font -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Subtle 4% opacity film grain overlay -->
+  <!-- Subtle 3.5% opacity film grain overlay -->
   <div class="film-grain" aria-hidden="true"></div>
+
+  <!-- Red hexagon cursor & trail canvas (desktop fine-pointer) -->
+  <canvas id="hex-cursor-canvas" class="hex-cursor-canvas" aria-hidden="true"></canvas>
 
   <!-- Minimal percentage preloader -->
   <div id="preloader" class="preloader" role="status" aria-live="polite" aria-label="Loading portfolio">
     <div class="preloader-inner">
-      <span class="preloader-mark" aria-hidden="true">v</span>
+      <img src="logo-v.png" alt="" class="v-logo-img v-logo-img--sm" />
       <span id="preloader-percent" class="preloader-percent">00%</span>
     </div>
   </div>
@@ -46,8 +50,38 @@
     <p id="intro-words" class="intro-words">Roll camera.</p>
   </div>
 
-  <!-- Live toast for collectible frame feedback -->
+  <!-- Live toast for collectible cue / link notifications -->
   <div id="frame-toast" class="frame-toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- =======================================================================
+       LEFT-SIDE VERTICAL MINIMAL SOCIAL RAIL (Instagram · LinkedIn · Behance)
+       ======================================================================= -->
+  <aside id="social-rail" class="social-rail" aria-label="Social profiles">
+    <span class="social-rail-line" aria-hidden="true"></span>
+    <a id="social-ig" class="social-rail-btn" href="https://www.instagram.com/the.asteroid_?obrf=MTB3aTN5dGVhcjNweA==" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="2.5" y="2.5" width="19" height="19" rx="5"></rect>
+        <circle cx="12" cy="12" r="4"></circle>
+        <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"></circle>
+      </svg>
+    </a>
+    <a id="social-li" class="social-rail-btn" href="#linkedin" aria-label="LinkedIn" title="LinkedIn">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="2.5" y="2.5" width="19" height="19" rx="3.5"></rect>
+        <path d="M8 10.5v6"></path>
+        <circle cx="8" cy="7.5" r="0.8" fill="currentColor" stroke="none"></circle>
+        <path d="M12 16.5v-6m0 2c0-1.5 1.2-2.2 2.4-2.2 1.3 0 2.1.8 2.1 2.4v3.8"></path>
+      </svg>
+    </a>
+    <a id="social-be" class="social-rail-btn" href="#behance" aria-label="Behance" title="Behance">
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3.5 7.5h4.2a2.2 2.2 0 0 1 0 4.4H3.5zm0 4.4h4.6a2.3 2.3 0 0 1 0 4.6H3.5z"></path>
+        <path d="M14.5 8.5h4.5"></path>
+        <path d="M13.5 13.5h7a3.5 3.5 0 1 0-1.1 2.6"></path>
+      </svg>
+    </a>
+    <span class="social-rail-line" aria-hidden="true"></span>
+  </aside>
 
   <!-- =======================================================================
        LANDING SCREEN
@@ -55,21 +89,12 @@
   <main id="landing-screen" class="landing-screen">
     <div class="landing-ambient" aria-hidden="true">
       <video id="landing-ambient-video" class="landing-ambient-video" muted loop playsinline hidden></video>
-      <div class="ambient-drift ambient-drift--a"></div>
-      <div class="ambient-drift ambient-drift--b"></div>
     </div>
 
     <header class="landing-header">
       <div class="brand-lockup">
-        <span class="vf-logo" aria-hidden="true">
-          <span class="vf-bracket vf-bracket--tl"></span>
-          <span class="vf-bracket vf-bracket--tr"></span>
-          <span class="vf-bracket vf-bracket--bl"></span>
-          <span class="vf-bracket vf-bracket--br"></span>
-          <span class="vf-letter" data-bind="brandMark">v</span>
-          <span class="vf-dot"></span>
-        </span>
-        <span class="brand-label" data-bind="headerLabel">Vishal Sarkate / Final cut</span>
+        <img src="logo-v.png" alt="Vishal Sarkate logo" class="v-logo-img" />
+        <span class="brand-label"><span class="brand-name-black" data-bind="personName">Vishal Sarkate</span> / Final cut</span>
       </div>
 
       <button type="button" class="pill-btn sound-toggle" data-sound-toggle aria-pressed="false" aria-label="Toggle sound">
@@ -81,10 +106,9 @@
     <section class="landing-center" aria-label="Introduction">
       <div class="landing-title-row">
         <h1 class="landing-title" data-bind="personName">Vishal Sarkate</h1>
-        <span class="landing-slate-marker" aria-hidden="true"></span>
       </div>
-      <p class="landing-tagline" data-bind="tagline">
-        Video editor and cinematographer. Five short levels, about two minutes.
+      <p class="landing-tagline landing-tagline--gradient" data-bind="tagline">
+        Creative video editor and cinematographer. Five years of cutting stories for startups, documentaries, brands and TV commercials.
       </p>
 
       <div class="landing-actions">
@@ -120,14 +144,7 @@
     <header class="hud-top" aria-label="Experience status">
       <div class="hud-left">
         <button type="button" id="hud-home-btn" class="vf-home-btn" aria-label="Return to landing screen" title="Return to landing">
-          <span class="vf-logo">
-            <span class="vf-bracket vf-bracket--tl"></span>
-            <span class="vf-bracket vf-bracket--tr"></span>
-            <span class="vf-bracket vf-bracket--bl"></span>
-            <span class="vf-bracket vf-bracket--br"></span>
-            <span class="vf-letter" data-bind="brandMark">v</span>
-            <span class="vf-dot"></span>
-          </span>
+          <img src="logo-v.png" alt="Vishal Sarkate logo" class="v-logo-img" />
         </button>
 
         <div class="glass-pill hud-level-pill" aria-live="polite">
@@ -137,9 +154,12 @@
       </div>
 
       <div class="hud-right">
-        <div class="glass-pill hud-frames-pill" id="hud-frames-pill" aria-live="polite">
-          <span class="frame-icon-mini" aria-hidden="true"></span>
-          <span id="hud-frames-text">0 of 5 frames</span>
+        <div class="glass-pill hud-frames-pill" id="hud-frames-pill" aria-live="polite" title="Find all 5 hidden director cues across levels">
+          <svg class="cue-icon-mini" viewBox="0 0 18 16" width="14" height="13" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <path d="M2 6h14v8H2z"></path>
+            <path d="M2 6L5 2l3 4M8 6l3-4 3 4"></path>
+          </svg>
+          <span id="hud-frames-text">0 of 5 cues</span>
         </div>
 
         <button type="button" class="glass-pill pill-btn sound-toggle" data-sound-toggle aria-pressed="false" aria-label="Toggle sound">
@@ -190,7 +210,7 @@
         </div>
       </section>
 
-      <!-- LEVEL 2: THE SHOWREEL (HORIZONTAL COLLAGE: LANDSCAPE + VERTICAL) -->
+      <!-- LEVEL 2: THE SHOWREEL (COMMERCIAL & PERSONAL HORIZONTAL COLLAGE) -->
       <section id="level-2" class="level-section" data-level-index="1" aria-labelledby="level-2-title">
         <div class="level-grid level-grid--wide-stage">
           <div class="level-aside level-aside--relative">
@@ -260,7 +280,7 @@
         </div>
       </section>
 
-      <!-- LEVEL 4: THE LENS (ZOOM WALL + 3-ROW HORIZONTAL MOSAIC + INSTAGRAM) -->
+      <!-- LEVEL 4: THE LENS (3-ROW CONTACT SHEET + LIGHTBOX ON CLICK) -->
       <section id="level-4" class="level-section level-section--lens" data-level-index="3" aria-labelledby="level-4-title">
         <div class="lens-wall" id="level-4-zoom-container">
           <div class="lens-wall-header">
@@ -271,17 +291,19 @@
                 <span class="lens-red-rule" aria-hidden="true"></span>
                 <span class="lens-kicker">PHOTOGRAPHY</span>
               </div>
-              <p class="lens-wall-sub" id="level-4-subtitle">Stills from behind the camera. Scroll sideways or click to view on Instagram.</p>
+              <p class="lens-wall-sub" id="level-4-subtitle">Stills from behind the camera. Scroll sideways or click any frame to inspect.</p>
             </div>
 
             <div class="lens-wall-actions">
               <div id="lens-filter-bar" class="lens-filter-bar" role="tablist" aria-label="Filter photography"></div>
               <button type="button" class="pill-btn lens-zoom-pill" id="lens-zoom-btn" aria-pressed="true">Zoom out</button>
+              <div class="lens-cue-slot">
+                <div id="collectible-anchor-4" class="collectible-anchor"></div>
+              </div>
             </div>
           </div>
 
           <div class="lens-zoom-stage" id="lens-zoom-stage">
-            <div id="collectible-anchor-4" class="collectible-anchor"></div>
             <div class="hscroll-viewport lens-viewport" id="lens-viewport">
               <div id="lens-strip" class="lens-wall-grid" aria-label="Photography contact sheet"></div>
             </div>
@@ -327,12 +349,12 @@
 
             <div class="wrap-frames-status">
               <div id="wrap-frame-slots" class="wrap-frame-slots" aria-hidden="true"></div>
-              <p id="wrap-frames-copy" class="wrap-frames-copy">You found 0 of 5 frames. They're still out there.</p>
+              <p id="wrap-frames-copy" class="wrap-frames-copy">You found 0 of 5 cues. They're still out there.</p>
             </div>
 
             <div id="wrap-badge" class="wrap-retro-badge">
-              <span class="wrap-trophy" aria-hidden="true">&#9635;</span>
-              <span id="wrap-badge-text">0/5 frames. Keep looking</span>
+              <span class="wrap-trophy" aria-hidden="true">&#10022;</span>
+              <span id="wrap-badge-text">0/5 cues. Keep looking</span>
             </div>
           </div>
 
@@ -369,7 +391,7 @@
   </div>
 
   <!-- =======================================================================
-       DEDICATED SOFTWARE WORK PAGE (opened when clicking Level 1 clips)
+       DEDICATED SOFTWARE WORK PAGE
        ======================================================================= -->
   <div id="tool-work-screen" class="tool-work-screen" hidden>
     <header class="standard-header">
@@ -408,16 +430,9 @@
     <header class="standard-header">
       <div class="brand-lockup">
         <button type="button" id="std-home-btn" class="vf-home-btn" aria-label="Return to landing">
-          <span class="vf-logo">
-            <span class="vf-bracket vf-bracket--tl"></span>
-            <span class="vf-bracket vf-bracket--tr"></span>
-            <span class="vf-bracket vf-bracket--bl"></span>
-            <span class="vf-bracket vf-bracket--br"></span>
-            <span class="vf-letter" data-bind="brandMark">v</span>
-            <span class="vf-dot"></span>
-          </span>
+          <img src="logo-v.png" alt="Vishal Sarkate logo" class="v-logo-img" />
         </button>
-        <span class="brand-label" data-bind="headerLabel">Vishal Sarkate / Final cut</span>
+        <span class="brand-label"><span class="brand-name-black" data-bind="personName">Vishal Sarkate</span> / Final cut</span>
       </div>
 
       <div class="standard-header-actions">
@@ -430,8 +445,8 @@
     <div class="standard-container">
       <section class="std-hero">
         <h1 class="std-title" data-bind="personName">Vishal Sarkate</h1>
-        <p class="std-lead" data-bind="tagline">
-          Video editor and cinematographer. Based in India, working worldwide.
+        <p class="std-lead landing-tagline--gradient" data-bind="tagline">
+          Creative video editor and cinematographer. Five years of cutting stories for startups, documentaries, brands and TV commercials.
         </p>
         <div id="std-cta-top" class="cta-row"></div>
       </section>
@@ -463,7 +478,7 @@
       <section class="std-section" aria-labelledby="std-stills-heading">
         <div class="std-section-head">
           <h2 id="std-stills-heading">Stills</h2>
-          <p>Click any photograph to open on Instagram.</p>
+          <p>Click any photograph to inspect full frame.</p>
         </div>
         <div id="std-lens-grid" class="std-lens-grid"></div>
       </section>
@@ -510,6 +525,30 @@
     </div>
   </div>
 
+  <!-- =======================================================================
+       PHOTOGRAPHY LIGHTBOX MODAL (Level 4 Click Viewer — No External Redirect)
+       ======================================================================= -->
+  <div id="photo-lightbox" class="cinema-modal" role="dialog" aria-modal="true" aria-labelledby="lightbox-title" hidden>
+    <div class="cinema-backdrop" id="lightbox-backdrop"></div>
+    <div class="lightbox-shell">
+      <div class="cinema-topbar">
+        <div class="cinema-meta">
+          <span class="cinema-category" id="lightbox-category"></span>
+          <h3 class="cinema-title" id="lightbox-title"></h3>
+          <span class="cinema-duration mono-tc" id="lightbox-exif"></span>
+        </div>
+        <div class="lightbox-actions">
+          <button type="button" id="lightbox-prev-btn" class="pill-btn cinema-close-btn" aria-label="Previous photo">&#8592;</button>
+          <button type="button" id="lightbox-next-btn" class="pill-btn cinema-close-btn" aria-label="Next photo">&#8594;</button>
+          <button type="button" id="lightbox-close-btn" class="pill-btn cinema-close-btn" aria-label="Close photo viewer">Close &times;</button>
+        </div>
+      </div>
+      <div class="lightbox-frame">
+        <img id="lightbox-img" class="lightbox-img" alt="" />
+      </div>
+    </div>
+  </div>
+
   <noscript>
     <div style="max-width:720px;margin:64px auto;padding:24px;font-family:sans-serif;color:#141414;background:#ffffff;line-height:1.6;">
       <h1>Vishal Sarkate — Video Editor &amp; Cinematographer</h1>
@@ -518,7 +557,6 @@
     </div>
   </noscript>
 
-  <!-- Animation & Audio libraries (graceful fallback if offline) -->
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/howler@2.2.4/dist/howler.min.js"></script>
   <script src="data.js"></script>

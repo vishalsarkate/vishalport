@@ -21,7 +21,7 @@ window.SITE = {
     name: "Vishal Sarkate",
     role: "Video editor and cinematographer",
     tagline:
-      "Video editor and cinematographer. Five short levels, about two minutes.",
+      "Creative video editor and cinematographer. Five years of cutting stories for startups, documentaries, brands and TV commercials.",
     locationNote: "Based in India. Working worldwide.",
     brandMark: "v",
     headerLabel: "Vishal Sarkate / Final cut"
@@ -54,6 +54,8 @@ window.SITE = {
     instagramUrl: "https://www.instagram.com/the.asteroid_?obrf=MTB3aTN5dGVhcjNweA==",
     instagramHandle: "@the.asteroid_",
     instagramLabel: "Instagram",
+    linkedinUrl: "https://www.linkedin.com/in/vforvishal02/",
+    behanceUrl: "https://www.behance.net/vishalsarkate1",
     bookingUrl: "https://cal.com/vishal-sarkate",
     bookingLabel: "Book a call"
   },
@@ -91,7 +93,7 @@ window.SITE = {
       number: 4,
       shortLabel: "Lens",
       title: "The Lens",
-      subtitle: "Stills from behind the camera. Scroll sideways or click to view on Instagram.",
+      subtitle: "Stills from behind the camera. Scroll sideways or click any frame to inspect.",
       timecodeStart: "00:01:12:00",
       scrubProgress: 0.6
     },
@@ -586,10 +588,10 @@ window.SITE = {
 
   story: {
     lines: [
-      "I cut stories for people who care how a film feels.",
-      "Film, coffee and design shape how I see.",
-      "Calm, deliberate, and in love with the small details.",
-      "Let's make something worth watching."
+      "I'm Vishal, a creative video editor and cinematographer with five years of experience turning raw footage into stories people remember.",
+      "I started as a video editor at Marathi Kida Creative Media LLP. After two years I was promoted to Creative Content Head, where I led the entire post-production process, from first cut to final delivery. Running a team and a pipeline taught me how to edit fast without losing the craft.",
+      "Today I work full-time as a freelance editor and cinematographer with clients around the world. My work spans tech startups, information-led content, documentaries, brand documentaries, TV commercials and artistic projects. Whatever the format, I start with the story, then shape the pacing, motion, colour and sound around it.",
+      "I work in Premiere Pro, After Effects and Illustrator, with a calm, minimal and cinematic eye."
     ],
     achievements: [
       "Storyteller",
@@ -617,11 +619,11 @@ window.SITE = {
   },
 
   collectibles: [
-    { id: "frame-1", level: 1, label: "Slate 01", anchor: "timeline-top-right", position: { top: "-11px", right: "28px" } },
-    { id: "frame-2", level: 2, label: "Slate 02", anchor: "level2-aside-bottom", position: { bottom: "0px", left: "4px" } },
-    { id: "frame-3", level: 3, label: "Slate 03", anchor: "compare-top-edge", position: { top: "-12px", left: "20%" } },
-    { id: "frame-4", level: 4, label: "Slate 04", anchor: "lens-strip-corner", position: { bottom: "18px", right: "18px" } },
-    { id: "frame-5", level: 5, label: "Slate 05", anchor: "level5-eyebrow", position: { top: "3px", left: "calc(100% + 12px)" } }
+    { id: "cue-1", level: 1, label: "Director Cue 01", anchor: "timeline-top-right", position: { top: "-12px", right: "24px" } },
+    { id: "cue-2", level: 2, label: "Director Cue 02", anchor: "level2-aside-bottom", position: { bottom: "8px", left: "4px" } },
+    { id: "cue-3", level: 3, label: "Director Cue 03", anchor: "compare-top-edge", position: { top: "-12px", right: "24px" } },
+    { id: "cue-4", level: 4, label: "Director Cue 04", anchor: "lens-header-cue", position: { top: "50%", left: "0px", transform: "translateY(-50%)" } },
+    { id: "cue-5", level: 5, label: "Director Cue 05", anchor: "level5-eyebrow", position: { top: "2px", left: "calc(100% + 14px)" } }
   ],
 
   audio: {
