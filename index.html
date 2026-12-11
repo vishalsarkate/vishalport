@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vishal Sarkate — Video Editor &amp; Cinematographer</title>
+  <meta name="description" content="Interactive portfolio film for Vishal Sarkate, a video editor and cinematographer based in India working with international clients." />
+  <meta name="author" content="Vishal Sarkate" />
+  <meta name="theme-color" content="#FFFFFF" />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Vishal Sarkate — Video Editor &amp; Cinematographer" />
+  <meta property="og:description" content="Five short interactive levels, about two minutes. Video editing, motion design, colour grading, sound design and photography." />
+  <meta property="og:image" content="og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Vishal Sarkate — Video Editor &amp; Cinematographer" />
+  <meta name="twitter:description" content="Five short interactive levels, about two minutes. Video editing, motion design, colour grading, sound design and photography." />
+  <meta name="twitter:image" content="og-image.png" />
+
+  <!-- Clean modern sans-serif + monospace timecode font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Subtle 4% opacity film grain overlay -->
+  <div class="film-grain" aria-hidden="true"></div>
+
+  <!-- Minimal percentage preloader -->
+  <div id="preloader" class="preloader" role="status" aria-live="polite" aria-label="Loading portfolio">
+    <div class="preloader-inner">
+      <span class="preloader-mark" aria-hidden="true">v</span>
+      <span id="preloader-percent" class="preloader-percent">00%</span>
+    </div>
+  </div>
+
+  <!-- 1.5s Film Cut Entry Transition -->
+  <div id="intro-cut" class="intro-cut" aria-hidden="true" hidden>
+    <p id="intro-words" class="intro-words">Roll camera.</p>
+  </div>
+
+  <!-- Live toast for collectible frame feedback -->
+  <div id="frame-toast" class="frame-toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- =======================================================================
+       LANDING SCREEN
+       ======================================================================= -->
+  <main id="landing-screen" class="landing-screen">
+    <div class="landing-ambient" aria-hidden="true">
+      <video id="landing-ambient-video" class="landing-ambient-video" muted loop playsinline hidden></video>
+      <div class="ambient-drift ambient-drift--a"></div>
+      <div class="ambient-drift ambient-drift--b"></div>
+    </div>
+
+    <header class="landing-header">
+      <div class="brand-lockup">
+        <span class="vf-logo" aria-hidden="true">
+          <span class="vf-bracket vf-bracket--tl"></span>
+          <span class="vf-bracket vf-bracket--tr"></span>
+          <span class="vf-bracket vf-bracket--bl"></span>
+          <span class="vf-bracket vf-bracket--br"></span>
+          <span class="vf-letter" data-bind="brandMark">v</span>
+          <span class="vf-dot"></span>
+        </span>
+        <span class="brand-label" data-bind="headerLabel">Vishal Sarkate / Final cut</span>
+      </div>
+
+      <button type="button" class="pill-btn sound-toggle" data-sound-toggle aria-pressed="false" aria-label="Toggle sound">
+        <span class="eq-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="sound-label">Sound off</span>
+      </button>
+    </header>
+
+    <section class="landing-center" aria-label="Introduction">
+      <div class="landing-title-row">
+        <h1 class="landing-title" data-bind="personName">Vishal Sarkate</h1>
+        <span class="landing-slate-marker" aria-hidden="true"></span>
+      </div>
+      <p class="landing-tagline" data-bind="tagline">
+        Video editor and cinematographer. Five short levels, about two minutes.
+      </p>
+
+      <div class="landing-actions">
+        <button type="button" id="enter-experience-btn" class="retro-enter-btn">
+          <span data-bind="ctaLabel">Enter the experience</span>
+          <span class="retro-enter-arrow" aria-hidden="true">&#9656;</span>
+        </button>
+        <p class="landing-sound-note" data-bind="soundHint">Best with sound on</p>
+        <button type="button" id="skip-to-work-btn" class="text-link-btn" data-bind="skipLabel">
+          Skip to the work
+        </button>
+      </div>
+    </section>
+
+    <div class="landing-bottom">
+      <div class="marquee-wrap" aria-hidden="true">
+        <div id="landing-marquee-track" class="marquee-track"></div>
+      </div>
+
+      <footer class="landing-footer">
+        <span class="mono-tc" id="landing-tc">TC 00:00:00:00</span>
+        <span class="landing-scroll-pill" aria-hidden="true"></span>
+        <span class="landing-location" data-bind="locationNote">Based in India. Working worldwide.</span>
+      </footer>
+    </div>
+  </main>
+
+  <!-- =======================================================================
+       GAMIFIED FIVE-LEVEL EXPERIENCE
+       ======================================================================= -->
+  <div id="experience-screen" class="experience-screen" hidden>
+    <!-- Top Glass HUD -->
+    <header class="hud-top" aria-label="Experience status">
+      <div class="hud-left">
+        <button type="button" id="hud-home-btn" class="vf-home-btn" aria-label="Return to landing screen" title="Return to landing">
+          <span class="vf-logo">
+            <span class="vf-bracket vf-bracket--tl"></span>
+            <span class="vf-bracket vf-bracket--tr"></span>
+            <span class="vf-bracket vf-bracket--bl"></span>
+            <span class="vf-bracket vf-bracket--br"></span>
+            <span class="vf-letter" data-bind="brandMark">v</span>
+            <span class="vf-dot"></span>
+          </span>
+        </button>
+
+        <div class="glass-pill hud-level-pill" aria-live="polite">
+          <span class="hud-rec-dot" aria-hidden="true"></span>
+          <span id="hud-level-text">Level 1 of 5: The Editor</span>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div class="glass-pill hud-frames-pill" id="hud-frames-pill" aria-live="polite">
+          <span class="frame-icon-mini" aria-hidden="true"></span>
+          <span id="hud-frames-text">0 of 5 frames</span>
+        </div>
+
+        <button type="button" class="glass-pill pill-btn sound-toggle" data-sound-toggle aria-pressed="false" aria-label="Toggle sound">
+          <span class="eq-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="sound-label">Sound off</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Scroll-Snap Vertical Film Levels -->
+    <div id="experience-scroller" class="experience-scroller" tabindex="0" aria-label="Interactive portfolio levels">
+      <!-- LEVEL 1: THE EDITOR -->
+      <section id="level-1" class="level-section" data-level-index="0" aria-labelledby="level-1-title">
+        <div class="level-grid">
+          <div class="level-aside">
+            <p class="level-eyebrow">Level 1 of 5</p>
+            <h2 id="level-1-title" class="level-title">The Editor</h2>
+            <p class="level-subtitle" id="level-1-subtitle">The tools behind the cut.</p>
+          </div>
+
+          <div class="level-stage">
+            <div class="nle-shell" id="nle-shell">
+              <div id="collectible-anchor-1" class="collectible-anchor"></div>
+
+              <div class="nle-ruler" id="nle-ruler" aria-hidden="true">
+                <div class="nle-track-spacer"></div>
+                <div class="nle-ruler-ticks" id="nle-ruler-ticks"></div>
+              </div>
+
+              <div class="nle-tracks-wrap" id="nle-tracks-wrap">
+                <div class="nle-playhead" id="nle-playhead" aria-hidden="true"></div>
+                <div id="nle-tracks" class="nle-tracks"></div>
+              </div>
+            </div>
+
+            <div class="nle-inspector" id="nle-inspector" aria-live="polite">
+              <div class="nle-inspector-head">
+                <span class="nle-inspector-dot" id="nle-inspector-dot"></span>
+                <h3 class="nle-inspector-title" id="nle-inspector-title">Premiere Pro</h3>
+                <span class="nle-inspector-track" id="nle-inspector-track">V1</span>
+                <button type="button" id="nle-open-tool-btn" class="nle-inspector-link">
+                  Click to see the work &#8599;
+                </button>
+              </div>
+              <p class="nle-inspector-desc" id="nle-inspector-desc"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- LEVEL 2: THE SHOWREEL (HORIZONTAL COLLAGE: LANDSCAPE + VERTICAL) -->
+      <section id="level-2" class="level-section" data-level-index="1" aria-labelledby="level-2-title">
+        <div class="level-grid level-grid--wide-stage">
+          <div class="level-aside level-aside--relative">
+            <p class="level-eyebrow">Level 2 of 5</p>
+            <h2 id="level-2-title" class="level-title">The Showreel</h2>
+            <p class="level-subtitle" id="level-2-subtitle">Widescreen films and vertical reels. Scroll sideways to explore.</p>
+
+            <div class="hscroll-controls" aria-label="Scroll showreel collage">
+              <button type="button" class="pill-btn hscroll-btn" id="showreel-prev-btn" aria-label="Scroll showreel left">&#8592;</button>
+              <button type="button" class="pill-btn hscroll-btn" id="showreel-next-btn" aria-label="Scroll showreel right">&#8594;</button>
+              <span class="mono-tc hscroll-label">Scroll sideways</span>
+            </div>
+
+            <div id="collectible-anchor-2" class="collectible-anchor"></div>
+          </div>
+
+          <div class="level-stage">
+            <div class="showreel-top-bar">
+              <div id="showreel-filter-bar" class="lens-filter-bar" role="tablist" aria-label="Filter showreel"></div>
+            </div>
+            <div class="hscroll-viewport" id="showreel-viewport">
+              <div id="showreel-collage" class="showreel-collage" aria-label="Showreel video collage"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- LEVEL 3: BEFORE AND AFTER -->
+      <section id="level-3" class="level-section" data-level-index="2" aria-labelledby="level-3-title">
+        <div class="level-grid">
+          <div class="level-aside">
+            <p class="level-eyebrow">Level 3 of 5</p>
+            <h2 id="level-3-title" class="level-title">Before and After</h2>
+            <p class="level-subtitle" id="level-3-subtitle">Raw footage in. A finished picture out.</p>
+          </div>
+
+          <div class="level-stage">
+            <div class="compare-wrapper">
+              <div id="collectible-anchor-3" class="collectible-anchor"></div>
+              <div
+                id="compare-stage"
+                class="compare-stage"
+                role="slider"
+                tabindex="0"
+                aria-label="Compare raw footage and final colour grade"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-valuenow="50"
+              >
+                <div class="compare-layer compare-layer--final" id="compare-final"></div>
+                <div class="compare-layer compare-layer--raw" id="compare-raw"></div>
+
+                <span class="compare-badge compare-badge--raw" id="compare-raw-label">Raw</span>
+                <span class="compare-badge compare-badge--final" id="compare-final-label">Final</span>
+
+                <div class="compare-divider" id="compare-divider">
+                  <div class="compare-handle" aria-hidden="true">&#8249;&#8250;</div>
+                </div>
+              </div>
+
+              <div class="compare-meta">
+                <p class="compare-caption" id="compare-caption"></p>
+                <span class="compare-hint" id="compare-hint">Drag the handle</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- LEVEL 4: THE LENS (ZOOM WALL + 3-ROW HORIZONTAL MOSAIC + INSTAGRAM) -->
+      <section id="level-4" class="level-section level-section--lens" data-level-index="3" aria-labelledby="level-4-title">
+        <div class="lens-wall" id="level-4-zoom-container">
+          <div class="lens-wall-header">
+            <div class="lens-wall-brand">
+              <p class="level-eyebrow lens-eyebrow">Level 4 of 5</p>
+              <div class="lens-title-line">
+                <h2 id="level-4-title" class="lens-wall-title">The Lens</h2>
+                <span class="lens-red-rule" aria-hidden="true"></span>
+                <span class="lens-kicker">PHOTOGRAPHY</span>
+              </div>
+              <p class="lens-wall-sub" id="level-4-subtitle">Stills from behind the camera. Scroll sideways or click to view on Instagram.</p>
+            </div>
+
+            <div class="lens-wall-actions">
+              <div id="lens-filter-bar" class="lens-filter-bar" role="tablist" aria-label="Filter photography"></div>
+              <button type="button" class="pill-btn lens-zoom-pill" id="lens-zoom-btn" aria-pressed="true">Zoom out</button>
+            </div>
+          </div>
+
+          <div class="lens-zoom-stage" id="lens-zoom-stage">
+            <div id="collectible-anchor-4" class="collectible-anchor"></div>
+            <div class="hscroll-viewport lens-viewport" id="lens-viewport">
+              <div id="lens-strip" class="lens-wall-grid" aria-label="Photography contact sheet"></div>
+            </div>
+          </div>
+
+          <div class="lens-bottom-rail" aria-label="Scroll photography wall">
+            <button type="button" class="lens-rail-arrow" id="lens-prev-btn" aria-label="Scroll stills left">&#8592;</button>
+            <div class="lens-rail-track" id="lens-rail-track">
+              <div class="lens-rail-thumb" id="lens-rail-thumb"></div>
+            </div>
+            <button type="button" class="lens-rail-arrow" id="lens-next-btn" aria-label="Scroll stills right">&#8594;</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- LEVEL 5: THE PERSON BEHIND THE CUT -->
+      <section id="level-5" class="level-section" data-level-index="4" aria-labelledby="level-5-title">
+        <div class="level-grid">
+          <div class="level-aside">
+            <div class="eyebrow-row">
+              <p class="level-eyebrow">Level 5 of 5</p>
+              <div id="collectible-anchor-5" class="collectible-anchor"></div>
+            </div>
+            <h2 id="level-5-title" class="level-title">The Person Behind the Cut</h2>
+            <p class="level-subtitle" id="level-5-subtitle">Who is making the decisions.</p>
+          </div>
+
+          <div class="level-stage level-stage--story">
+            <div id="story-lines" class="story-lines" aria-live="polite"></div>
+            <div id="story-tags" class="story-tags" aria-label="Disciplines"></div>
+            <div id="story-cta-row" class="cta-row cta-row--story"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ENDING: EXPERIENCE COMPLETE -->
+      <section id="wrap" class="level-section level-section--wrap" data-level-index="5" aria-labelledby="wrap-title">
+        <div class="level-grid level-grid--wrap">
+          <div class="wrap-left">
+            <p class="level-eyebrow" id="wrap-eyebrow">Experience complete</p>
+            <h2 id="wrap-title" class="wrap-title">That's a wrap.</h2>
+            <p class="wrap-summary" id="wrap-summary"></p>
+
+            <div class="wrap-frames-status">
+              <div id="wrap-frame-slots" class="wrap-frame-slots" aria-hidden="true"></div>
+              <p id="wrap-frames-copy" class="wrap-frames-copy">You found 0 of 5 frames. They're still out there.</p>
+            </div>
+
+            <div id="wrap-badge" class="wrap-retro-badge">
+              <span class="wrap-trophy" aria-hidden="true">&#9635;</span>
+              <span id="wrap-badge-text">0/5 frames. Keep looking</span>
+            </div>
+          </div>
+
+          <div class="wrap-right">
+            <p class="wrap-table-title" id="wrap-table-title">What I bring to a project</p>
+            <div id="wrap-capabilities" class="wrap-capabilities"></div>
+
+            <div id="wrap-cta-row" class="cta-row"></div>
+
+            <button type="button" id="replay-btn" class="text-link-btn replay-btn">
+              Replay from the top
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Bottom Floating Navigation & Timeline Scrub Bar -->
+    <footer class="hud-bottom" aria-label="Timeline navigation">
+      <nav id="bottom-nav-pill" class="glass-pill bottom-nav-pill" aria-label="Jump to level"></nav>
+
+      <div class="timeline-bar">
+        <span class="mono-tc" id="timeline-current-tc">00:00:00:00</span>
+
+        <div id="timeline-track" class="timeline-track" role="slider" tabindex="0" aria-label="Film timeline scrubber" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div class="timeline-ticks" id="timeline-ticks"></div>
+          <div class="timeline-thumb" id="timeline-thumb" aria-hidden="true"></div>
+          <div class="timeline-playhead" id="timeline-playhead" aria-hidden="true"></div>
+        </div>
+
+        <span class="mono-tc" id="timeline-total-tc">00:02:00:00</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- =======================================================================
+       DEDICATED SOFTWARE WORK PAGE (opened when clicking Level 1 clips)
+       ======================================================================= -->
+  <div id="tool-work-screen" class="tool-work-screen" hidden>
+    <header class="standard-header">
+      <div class="brand-lockup">
+        <button type="button" id="tool-back-btn" class="pill-btn">
+          &#8592; Back to Level 1: The Editor
+        </button>
+      </div>
+
+      <div class="tool-switcher" id="tool-switcher" role="tablist" aria-label="Switch software portfolio"></div>
+    </header>
+
+    <div class="standard-container tool-container">
+      <section class="tool-hero">
+        <div class="tool-hero-top">
+          <div>
+            <p class="level-eyebrow" id="tool-eyebrow">Editorial &amp; Assembly</p>
+            <div class="lens-title-line">
+              <h1 class="std-title" id="tool-title">Premiere Pro</h1>
+              <span class="lens-red-rule" aria-hidden="true"></span>
+            </div>
+            <p class="std-lead" id="tool-summary"></p>
+          </div>
+          <div id="tool-filter-bar" class="lens-filter-bar" hidden></div>
+        </div>
+      </section>
+
+      <div id="tool-work-grid" class="tool-work-grid"></div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       SKIP-TO-THE-WORK: STANDARD SCROLLABLE PORTFOLIO
+       ======================================================================= -->
+  <div id="standard-work-screen" class="standard-work-screen" hidden>
+    <header class="standard-header">
+      <div class="brand-lockup">
+        <button type="button" id="std-home-btn" class="vf-home-btn" aria-label="Return to landing">
+          <span class="vf-logo">
+            <span class="vf-bracket vf-bracket--tl"></span>
+            <span class="vf-bracket vf-bracket--tr"></span>
+            <span class="vf-bracket vf-bracket--bl"></span>
+            <span class="vf-bracket vf-bracket--br"></span>
+            <span class="vf-letter" data-bind="brandMark">v</span>
+            <span class="vf-dot"></span>
+          </span>
+        </button>
+        <span class="brand-label" data-bind="headerLabel">Vishal Sarkate / Final cut</span>
+      </div>
+
+      <div class="standard-header-actions">
+        <button type="button" id="switch-to-experience-btn" class="pill-btn">
+          Enter interactive film
+        </button>
+      </div>
+    </header>
+
+    <div class="standard-container">
+      <section class="std-hero">
+        <h1 class="std-title" data-bind="personName">Vishal Sarkate</h1>
+        <p class="std-lead" data-bind="tagline">
+          Video editor and cinematographer. Based in India, working worldwide.
+        </p>
+        <div id="std-cta-top" class="cta-row"></div>
+      </section>
+
+      <section class="std-section" aria-labelledby="std-commercial-heading">
+        <div class="std-section-head">
+          <h2 id="std-commercial-heading">Commercial &amp; Ads</h2>
+          <p>Commercial reels and brand films. Click to watch.</p>
+        </div>
+        <div id="std-commercial-grid" class="std-collage-grid"></div>
+      </section>
+
+      <section class="std-section" aria-labelledby="std-personal-heading">
+        <div class="std-section-head">
+          <h2 id="std-personal-heading">Personal Work</h2>
+          <p>Personal reels, travel pieces and independent films.</p>
+        </div>
+        <div id="std-personal-grid" class="std-collage-grid"></div>
+      </section>
+
+      <section class="std-section" aria-labelledby="std-grade-heading">
+        <div class="std-section-head">
+          <h2 id="std-grade-heading">Colour grading</h2>
+          <p>Raw camera original compared with finished grade.</p>
+        </div>
+        <div id="std-compare-slot"></div>
+      </section>
+
+      <section class="std-section" aria-labelledby="std-stills-heading">
+        <div class="std-section-head">
+          <h2 id="std-stills-heading">Stills</h2>
+          <p>Click any photograph to open on Instagram.</p>
+        </div>
+        <div id="std-lens-grid" class="std-lens-grid"></div>
+      </section>
+
+      <section class="std-section" aria-labelledby="std-skills-heading">
+        <div class="std-section-head">
+          <h2 id="std-skills-heading">Capabilities</h2>
+          <p>Editorial, motion, colour and sound.</p>
+        </div>
+        <div id="std-capabilities" class="wrap-capabilities"></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       FULLSCREEN CINEMA / VERTICAL REEL / POSTER MODAL
+       ======================================================================= -->
+  <div id="cinema-modal" class="cinema-modal" role="dialog" aria-modal="true" aria-labelledby="cinema-title" hidden>
+    <div class="cinema-backdrop" id="cinema-backdrop"></div>
+    <div class="cinema-shell" id="cinema-shell">
+      <div class="cinema-topbar">
+        <div class="cinema-meta">
+          <span class="cinema-category" id="cinema-category"></span>
+          <h3 class="cinema-title" id="cinema-title"></h3>
+          <span class="cinema-duration mono-tc" id="cinema-duration"></span>
+        </div>
+        <button type="button" id="cinema-close-btn" class="pill-btn cinema-close-btn" aria-label="Close viewer">
+          Close &times;
+        </button>
+      </div>
+
+      <div class="cinema-letterbox" id="cinema-letterbox">
+        <video id="cinema-video" class="cinema-video" controls playsinline hidden></video>
+        <img id="cinema-poster-img" class="cinema-poster-img" alt="" hidden />
+        <div id="cinema-placeholder" class="cinema-placeholder">
+          <div class="cinema-placeholder-inner">
+            <span class="cinema-scope-tag" id="cinema-scope-tag">2.39:1 Anamorphic Preview</span>
+            <p class="cinema-placeholder-title" id="cinema-placeholder-title"></p>
+            <p class="cinema-placeholder-notes" id="cinema-placeholder-notes"></p>
+            <p class="cinema-placeholder-hint">Drop your files into the <code>media/</code> folders and double-click <code>Update My Media.bat</code> to load your work automatically.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <noscript>
+    <div style="max-width:720px;margin:64px auto;padding:24px;font-family:sans-serif;color:#141414;background:#ffffff;line-height:1.6;">
+      <h1>Vishal Sarkate — Video Editor &amp; Cinematographer</h1>
+      <p>Based in India, working with international directors, brands, and agencies. Services include offline &amp; online editing (Premiere Pro), motion design (After Effects &amp; Illustrator), colour grading, sound design, and still photography.</p>
+      <p>Email: <a href="mailto:redstellarcreatives@gmail.com">redstellarcreatives@gmail.com</a> · Phone: <a href="tel:+919359294533">+91 93592 94533</a> · Instagram: <a href="https://www.instagram.com/the.asteroid_?obrf=MTB3aTN5dGVhcjNweA==">@the.asteroid_</a></p>
+    </div>
+  </noscript>
+
+  <!-- Animation & Audio libraries (graceful fallback if offline) -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/howler@2.2.4/dist/howler.min.js"></script>
+  <script src="data.js"></script>
+  <script src="media-manifest.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
